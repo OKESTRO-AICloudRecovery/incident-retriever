@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/OKESTRO-AICloudRecovery/incident-retriever/actions/workflows/ci.yml/badge.svg)](https://github.com/OKESTRO-AICloudRecovery/incident-retriever/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
 장애 대응 RAG에서 "비슷한 장애가 전에 있었나"를 텍스트 검색만으로 찾으면, 같은 원인이라도 로그 문구가 다르면 놓칩니다.
 이 패키지는 인시던트를 **희소 벡터**(서비스·특징 종류·로그 템플릿·장애 유형 필드 항)와 **밀집 벡터**(특징 종류별 이상 프로파일 + 항 해시 투영)로 함께 표현하고, 두 검색 결과를 융합한 뒤 재순위화합니다.

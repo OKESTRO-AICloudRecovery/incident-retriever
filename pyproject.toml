@@ -9,7 +9,7 @@ description = "Hybrid sparse-dense retrieval of similar cloud incidents across m
 readme = "README.md"
 license = { text = "Apache-2.0" }
 authors = [{ name = "OKESTRO Co., Ltd." }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 keywords = ["aiops", "rag", "retrieval", "bm25", "incident-management"]
 classifiers = [
