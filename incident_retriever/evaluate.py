@@ -10,6 +10,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Set
 
+from .hybrid_embed import HybridEmbedding
 from .hybrid_search import Hit, HybridIndex
 
 
@@ -67,10 +68,13 @@ def evaluate_runs(runs: Iterable[tuple], k: int = 5) -> EvalReport:
 
 
 def leave_one_out(index: HybridIndex, label: str | Callable[[Dict[str, object]], Optional[str]], k: int = 5,
-                  rerank: bool = False, fusion: str = "rrf", alpha: float = 0.5, depth: int = 50) -> EvalReport:
+                  rerank: bool = False, fusion: str = "rrf", alpha: float = 0.5, depth: int = 50,
+                  queries: Optional[Dict[str, HybridEmbedding]] = None) -> EvalReport:
     """색인된 사례마다 그 사례를 질의로 삼아 같은 레이블의 다른 사례를 찾는지 평가한다.
 
     label: payload 키 이름 또는 payload → 레이블 함수. 레이블이 없거나 같은 레이블 사례가 없으면 건너뛴다.
+    queries: 사례 id → 질의 임베딩. 레이블이 임베딩에도 쓰이는 필드(예: fault)라면 그 필드를 뺀 질의를
+             넘겨야 정답이 질의에 새지 않는다. 없으면 색인된 임베딩을 그대로 질의로 쓴다.
     """
     get = (lambda p: p.get(label)) if isinstance(label, str) else label
     labels = {d: get(index.payload.get(d, {})) for d in index.docs}
@@ -80,8 +84,9 @@ def leave_one_out(index: HybridIndex, label: str | Callable[[Dict[str, object]],
         if lab is None:
             continue
         relevant = {o for o, l in labels.items() if o != d and l == lab}
-        hits: List[Hit] = index.search(emb, k=depth, fusion=fusion, alpha=alpha, exclude=[d])
+        q = queries.get(d, emb) if queries else emb
+        hits: List[Hit] = index.search(q, k=depth, fusion=fusion, alpha=alpha, exclude=[d])
         if rerank:
-            hits = index.rerank(hits, emb)
+            hits = index.rerank(hits, q)
         runs.append((d, [h.doc_id for h in hits], relevant))
     return evaluate_runs(runs, k)

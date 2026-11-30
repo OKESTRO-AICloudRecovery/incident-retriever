@@ -76,6 +76,8 @@ python -m incident_retriever eval cases.jsonl --label fault -k 5      # 레이�
 
 제목 텍스트만 쓴 값이며, 메트릭·로그·트레이스 이상 점수를 함께 넣으면 서비스·신호 겹침 재순위화가 더해집니다.
 
+`eval`은 질의를 만들 때 평가 레이블 필드를 뺍니다. `fault`처럼 임베딩에도 쓰이는 필드를 레이블로 평가할 때 정답이 질의에 새지 않게 하려는 것입니다.
+
 [MSO-RCA](https://github.com/OKESTRO-AICloudRecovery/MSO-RCA)의 분석 결과는 `incident_from_rca(result, log_templates, fault)`로 바로 질의 임베딩이 됩니다.
 
 ## 테스트

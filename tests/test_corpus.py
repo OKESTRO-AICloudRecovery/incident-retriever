@@ -63,3 +63,17 @@ def test_build_index_fills_given_empty_index():
     idx = HybridIndex()
     out = build_index(RECORDS[:2], idx)
     assert out is idx and len(idx) == 2
+
+
+def test_eval_query_excludes_label_field():
+    # fault 는 임베딩에도 쓰이는 필드라, 질의에서 빼지 않으면 같은 fault 사례가 정답으로 쉽게 잡힌다
+    from incident_retriever.evaluate import leave_one_out
+    recs = [{"id": f"d{i}", "fault": "cpu" if i % 2 else "mem", "text": f"incident {i}"} for i in range(6)]
+    idx = build_index(recs)
+    leaky = leave_one_out(idx, "fault", k=1)
+    queries = {r["id"]: embed_record(r, drop=["fault"])[1] for r in recs}
+    fair = leave_one_out(idx, "fault", k=1, queries=queries)
+    assert leaky.metrics["hit@1"] == 1.0          # 레이블이 질의에 새면 항상 맞힌다
+    assert fair.metrics["hit@1"] < leaky.metrics["hit@1"]
+    _, emb, _ = embed_record(recs[0], drop=["fault"])
+    assert not any(t.startswith("fault:") for t in emb.sparse)

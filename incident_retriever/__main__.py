@@ -41,11 +41,14 @@ def cmd_query(args) -> int:
 
 
 def cmd_eval(args) -> int:
-    idx = build_index(read_jsonl(args.corpus))
+    records = list(read_jsonl(args.corpus))
+    idx = build_index(records)
+    # 질의는 레이블 필드를 뺀 레코드로 만든다 (fault 처럼 임베딩에도 쓰이는 레이블이 질의에 새지 않도록)
+    queries = {str(r["id"]): embed_record(r, drop=[args.label])[1] for r in records}
     rows = []
     for fusion in ("rrf", "linear"):
         for rerank in (False, True):
-            r = leave_one_out(idx, args.label, k=args.k, rerank=rerank, fusion=fusion)
+            r = leave_one_out(idx, args.label, k=args.k, rerank=rerank, fusion=fusion, queries=queries)
             rows.append({"fusion": fusion, "rerank": rerank, "queries": r.n_queries, **r.metrics})
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))

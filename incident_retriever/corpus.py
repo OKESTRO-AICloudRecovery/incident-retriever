@@ -36,8 +36,10 @@ def text_terms(text: str, min_len: int = 2) -> List[str]:
     return out
 
 
-def embed_record(rec: Mapping[str, object]) -> Tuple[str, HybridEmbedding, Dict[str, object]]:
-    """레코드 → (id, 임베딩, payload)."""
+def embed_record(rec: Mapping[str, object], drop: Iterable[str] = ()) -> Tuple[str, HybridEmbedding, Dict[str, object]]:
+    """레코드 → (id, 임베딩, payload). drop 에 든 필드는 임베딩에 쓰지 않는다 (평가용 질의에서 레이블 제외)."""
+    if drop:
+        rec = {k: v for k, v in rec.items() if k not in set(drop) or k == "id"}
     if "id" not in rec:
         raise ValueError(f"id 가 없는 레코드: {dict(rec)!r}"[:200])
     services = {str(s): {str(k): float(z) for k, z in (kinds or {}).items()}
