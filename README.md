@@ -49,6 +49,33 @@ window = pack_context(hits_to_items(merged) + [ContextItem("observation", "payme
 print(window.render())
 ```
 
+### 사례 모음 색인과 명령행 도구
+
+과거 인시던트를 JSONL 한 줄씩 모아 두면 한 번에 색인하고, 질의하고, 검색 품질을 평가할 수 있습니다.
+이상 점수가 없는 티켓형 사례도 제목·요약 텍스트(`text`)만으로 색인됩니다.
+
+```json
+{"id": "INC-101", "text": "payment CPU 과부하로 결제 지연", "fault": "cpu",
+ "services": {"payment": {"cpu": 25.0, "trace_self": 12.0}}, "log_templates": ["payment cpu throttled"],
+ "root_cause": "payment", "actions": ["레플리카 확장"]}
+```
+
+```bash
+python -m incident_retriever build cases.jsonl -o index.json          # 색인 (기존 색인에 추가: --index index.json)
+python -m incident_retriever query index.json query.json -k 5         # 질의 레코드 한 건으로 유사 사례 검색
+python -m incident_retriever eval cases.jsonl --label fault -k 5      # 레이블 기반 leave-one-out 평가
+```
+
+예: 공개 데이터셋 [cloud-incident-taxonomy](https://github.com/OKESTRO-AICloudRecovery/cloud-incident-taxonomy)의
+실제 장애 231건을 **접수 제목만으로** 색인해, 같은 원인 분류의 다른 사건을 상위 5건 안에서 찾는 비율(hit@5)을 재면 다음과 같습니다.
+
+| 레이블 | 분류 수 | hit@5 | MRR | 무작위 hit@5 |
+|---|---:|---:|---:|---:|
+| domain | 14 | 0.606 | 0.418 | 0.352 |
+| subcategory | 73 | 0.312 | 0.232 | 0.084 |
+
+제목 텍스트만 쓴 값이며, 메트릭·로그·트레이스 이상 점수를 함께 넣으면 서비스·신호 겹침 재순위화가 더해집니다.
+
 [MSO-RCA](https://github.com/OKESTRO-AICloudRecovery/MSO-RCA)의 분석 결과는 `incident_from_rca(result, log_templates, fault)`로 바로 질의 임베딩이 됩니다.
 
 ## 테스트

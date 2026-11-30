@@ -24,6 +24,9 @@ dev = ["pytest>=7"]
 [project.urls]
 Homepage = "https://github.com/OKESTRO-AICloudRecovery/incident-retriever"
 
+[project.scripts]
+incident-retriever = "incident_retriever.__main__:main"
+
 [tool.setuptools]
 packages = ["incident_retriever"]
 
